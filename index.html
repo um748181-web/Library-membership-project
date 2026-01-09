@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Interactive Library Membership</title>
+<style>
+*{margin:0; padding:0; box-sizing:border-box; font-family:Arial, sans-serif;}
+body{padding-top:70px; scroll-behavior:smooth;}
+
+/* Navbar */
+nav{
+    position:fixed; top:0; width:100%; background:#003366; padding:12px; z-index:1000;
+}
+nav ul{list-style:none; display:flex; justify-content:center;}
+nav ul li{margin:0 10px;}
+nav ul li a{
+    display:inline-block; padding:10px 20px; background:#0059b3; color:white; text-decoration:none;
+    font-weight:bold; border-radius:5px; transition:0.3s;
+}
+nav ul li a:hover{ background:#0073e6; }
+
+/* Hero Section */
+.hero{
+    height:80vh; background:url("https://images.unsplash.com/photo-1512820790803-83ca734da794") center/cover no-repeat;
+    display:flex; justify-content:center; align-items:center; color:white; text-align:center;
+    position:relative;
+}
+.hero::before{
+    content:""; position:absolute; top:0; left:0; width:100%; height:100%;
+    background:rgba(0,0,0,0.5);
+}
+.hero div{position:relative; z-index:1;}
+.hero h1{font-size:3em; margin-bottom:10px;}
+.hero p{font-size:1.2em;}
+
+/* Sections with background + overlay */
+section{
+    padding:50px; text-align:center; position:relative; color:white;
+}
+section::before{
+    content:""; position:absolute; top:0; left:0; width:100%; height:100%;
+    background:rgba(0,0,0,0.5); z-index:0;
+}
+section h2, section p, section form, #progressBar, #card{position:relative; z-index:1;}
+
+/* Multi-step Form */
+.form-step{display:none;}
+.form-step.active{display:block;}
+#progressBar{
+    margin-bottom:20px; height:20px; background:#ddd; border-radius:10px;
+}
+#progressBar div{
+    height:100%; width:0%; background:green; border-radius:10px; transition:0.3s;
+}
+input, select, button{width:100%; padding:10px; margin:10px 0;}
+button{background:green;color:white;border:none;cursor:pointer;transition:0.3s;}
+button:hover{background:darkgreen;}
+
+/* Membership Card */
+#card-section{
+    display:none;
+    background:url("https://images.unsplash.com/photo-1554774853-d7f6b579d825?fit=crop&w=1200&q=80") center/cover no-repeat;
+}
+#card{
+    border:5px solid green; padding:40px; display:inline-block; margin-top:20px; background:white; color:black;
+    text-align:left; width:400px;
+}
+#card img{width:100px; height:100px; object-fit:cover; float:right; border:1px solid #000; margin-left:20px;}
+#qrcode{width:100px; height:100px; float:right; margin-left:20px;}
+
+/* About Section */
+#about{background:url("https://images.unsplash.com/photo-1522202176988-66273c2fd55f?fit=crop&w=1200&q=80") center/cover no-repeat;}
+/* Contact Section */
+#contact{background:url("https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?fit=crop&w=1200&q=80") center/cover no-repeat;}
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav>
+<ul>
+<li><a href="#home">Home</a></li>
+<li><a href="#apply-section">Apply</a></li>
+<li><a href="#about">About</a></li>
+<li><a href="#contact">Contact</a></li>
+</ul>
+</nav>
+
+<!-- Hero Section -->
+<section id="home" class="hero">
+<div>
+<h1>Library Membership System</h1>
+<p>Apply • Get Membership • Borrow Books</p>
+</div>
+</section>
+
+<!-- Apply Section -->
+<section id="apply-section">
+<h2>Apply for Membership</h2>
+
+<div id="progressBar"><div></div></div>
+
+<form id="multiForm">
+<!-- Step 1 -->
+<div class="form-step active">
+<input type="text" id="name" placeholder="Full Name" required>
+<input type="number" id="age" placeholder="Age" required>
+<button type="button" onclick="nextStep()">Next</button>
+</div>
+
+<!-- Step 2 -->
+<div class="form-step">
+<select id="category" required>
+<option value="">Select Category</option>
+<option value="Student">Student</option>
+<option value="Professional">Professional</option>
+<option value="Other">Other</option>
+</select>
+<input type="text" id="email" placeholder="Email" required>
+<input type="file" id="photoInput" accept="image/*">
+<button type="button" onclick="prevStep()">Previous</button>
+<button type="button" onclick="nextStep()">Next</button>
+</div>
+
+<!-- Step 3 -->
+<div class="form-step">
+<h3>Review & Submit</h3>
+<p>Name: <span id="reviewName"></span></p>
+<p>Age: <span id="reviewAge"></span></p>
+<p>Category: <span id="reviewCategory"></span></p>
+<p>Email: <span id="reviewEmail"></span></p>
+<button type="button" onclick="prevStep()">Previous</button>
+<button type="submit">Submit</button>
+</div>
+</form>
+
+<p id="result" style="font-weight:bold;"></p>
+</section>
+
+<!-- Membership Card Section -->
+<section id="card-section">
+<div id="card">
+<h1>Library Membership Card</h1>
+<img id="profilePhoto" src="" alt="Profile">
+<div id="qrcode"></div>
+<p>Name: <span id="cname"></span></p>
+<p>Age: <span id="cage"></span></p>
+<p>Category: <span id="ccategory"></span></p>
+<p>Email: <span id="cemail"></span></p>
+<p><b>Welcome to the Library!</b></p>
+</div>
+<button onclick="window.print()">Download / Print Card</button>
+</section>
+
+<!-- About Section -->
+<section id="about">
+<h2>About</h2>
+<p>This system allows users to apply for library membership, get verified, and receive a membership card. Members can borrow books and access library resources efficiently.</p>
+</section>
+
+<!-- Contact Section -->
+<section id="contact">
+<h2>Contact</h2>
+<p>Email: library@example.com</p>
+</section>
+
+<!-- QR Code Library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+
+<script>
+const formSteps = document.querySelectorAll('.form-step');
+let currentStep = 0;
+const progressBar = document.querySelector('#progressBar div');
+
+function showStep(step){
+    formSteps.forEach((s,i)=>s.classList.toggle('active', i===step));
+    progressBar.style.width = ((step+1)/formSteps.length*100)+'%';
+    if(step===2){
+        document.getElementById("reviewName").innerText = document.getElementById("name").value;
+        document.getElementById("reviewAge").innerText = document.getElementById("age").value;
+        document.getElementById("reviewCategory").innerText = document.getElementById("category").value;
+        document.getElementById("reviewEmail").innerText = document.getElementById("email").value;
+    }
+}
+
+function nextStep(){
+    const inputs = formSteps[currentStep].querySelectorAll('input, select');
+    for(let inp of inputs){
+        if(!inp.checkValidity()){ inp.reportValidity(); return; }
+    }
+    currentStep++;
+    showStep(currentStep);
+}
+
+function prevStep(){
+    currentStep--;
+    showStep(currentStep);
+}
+
+// ✅ Form submit with backend API
+document.getElementById("multiForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    
+    const name = document.getElementById("name").value;
+    const age = parseInt(document.getElementById("age").value);
+    const category = document.getElementById("category").value;
+    const email = document.getElementById("email").value;
+
+    if(age < 12){
+        alert("Minimum age for membership is 12");
+        return;
+    }
+
+    let photoData = "";
+    const photoInput = document.getElementById("photoInput");
+
+    const sendData = async () => {
+        const response = await fetch("http://localhost:3000/api/apply", {
+            method: "POST",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({name, age, category, email, photo: photoData})
+        });
+        const result = await response.json();
+        if(result.success){
+            fillCard(result.data);
+        } else {
+            alert(result.error || "Error submitting form");
+        }
+    }
+
+    if(photoInput.files[0]){
+        const reader = new FileReader();
+        reader.onload = e => {
+            photoData = e.target.result;
+            sendData();
+        };
+        reader.readAsDataURL(photoInput.files[0]);
+    } else {
+        sendData();
+    }
+});
+
+function fillCard(data){
+    document.getElementById("cname").innerText = data.name;
+    document.getElementById("cage").innerText = data.age;
+    document.getElementById("ccategory").innerText = data.category;
+    document.getElementById("cemail").innerText = data.email;
+    document.getElementById("profilePhoto").src = data.photo || "https://via.placeholder.com/100";
+
+    const qr = new QRious({element: document.getElementById('qrcode'), size:100,
+        value: `Name:${data.name};Category:${data.category};Email:${data.email}`});
+
+    document.getElementById("apply-section").style.display="none";
+    document.getElementById("card-section").style.display="block";
+    window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// Navbar smooth scroll
+document.querySelectorAll('nav a').forEach(a => {
+    a.addEventListener('click', function(e){
+        e.preventDefault();
+        const targetId = this.getAttribute('href').substring(1);
+        document.getElementById(targetId).scrollIntoView({behavior:'smooth'});
+
+        if(targetId==="apply-section"){
+            document.getElementById("multiForm").reset();
+            currentStep=0; showStep(currentStep);
+            document.getElementById("apply-section").style.display="block";
+            document.getElementById("card-section").style.display="none";
+        }
+    });
+});
+
+// Initialize
+showStep(currentStep);
+</script>
+
+</body>
+</html>
